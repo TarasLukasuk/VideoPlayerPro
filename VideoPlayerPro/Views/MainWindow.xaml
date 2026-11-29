@@ -383,8 +383,8 @@
                             </Grid.ColumnDefinitions>
 
                             <Label Grid.Column="0" Content="00:00:00" Foreground="#B8BDC6" FontSize="14" VerticalAlignment="Center" Margin="10"/>
-                            <Controls:TimeLine x:Name="VideoTimeline" Grid.Column="1" TimeLineMinValue="0" TimeLineMaxValue="100" TimelineCornerRadius="6" Margin="10"/>
-                            <Label Grid.Column="2" Content="00:00:00" Foreground="#B8BDC6" FontSize="14" VerticalAlignment="Center" Margin="10"/>
+                            <Controls:TimeLine x:Name="VideoTimeline" Grid.Column="1" TimeLineMinValue="0" TimeLineMaxValue="{Binding Media.DurationVideo, Mode=OneWay}" TimelineCornerRadius="6" Margin="10"/>
+                            <TextBlock Grid.Column="2" Text="{Binding Media.DurationVideo, Converter={StaticResource DurationToTimecode}}" Foreground="White" Margin="10"/>
                         </Grid>
 
                         <Border Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Center" CornerRadius="28" Background="#E915181D" BorderBrush="#30353E" BorderThickness="1" Padding="6" Margin="10">

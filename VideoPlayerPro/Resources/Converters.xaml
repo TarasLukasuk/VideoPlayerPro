@@ -5,5 +5,5 @@
 
     <converters:IconMultiConverter x:Key="IconMultiConverter" />
     <converters:DoubleToPercentConverter x:Key="DoubleToPercentConverter" />
-
+    <converters:DurationToTimecode x:Key="DurationToTimecode"/>
 </ResourceDictionary>

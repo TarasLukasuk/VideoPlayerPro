@@ -8,11 +8,13 @@ public class MainViewModel : ViewModelBase
     {
         _vlcPlayerService = new VlcPlayerService();
 
-        Audio = new AudioViewModel();
+        Audio = new AudioViewModel(_vlcPlayerService);
+        Media = new MediaViewModel(_vlcPlayerService);
         FileCommands = new FileCommands(_vlcPlayerService);
     }
 
     public AudioViewModel Audio { get; }
+    public MediaViewModel Media { get; }
     public IconsProviderService IconsProviderService { get; } = new IconsProviderService();
     public MediaPlayer MediaPlayer => _vlcPlayerService.MediaPlayer;
     public FileCommands FileCommands { get; }

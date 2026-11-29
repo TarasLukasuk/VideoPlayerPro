@@ -38,6 +38,20 @@ public partial class TimeLine : UserControl
     public static readonly DependencyProperty TimelineProgressBackgroundColorProperty = DependencyProperty.Register(nameof(TimelineProgressBackgroundColor), typeof(Brush), typeof(TimeLine), new FrameworkPropertyMetadata(new SolidColorBrush(Color.FromRgb(124, 92, 255)), OnTimelinePropertyChanged));
     public static readonly DependencyProperty FollowToCursorColorProperty = DependencyProperty.Register(nameof(FollowToCursorColor), typeof(Brush), typeof(TimeLine), new FrameworkPropertyMetadata(Brushes.White, OnTimelinePropertyChanged));
     public static readonly DependencyProperty FollowToCursorOpacityProperty = DependencyProperty.Register(nameof(FollowToCursorOpacity), typeof(double), typeof(TimeLine), new FrameworkPropertyMetadata(0.5, OnTimelinePropertyChanged));
+    public static readonly DependencyProperty PreviewImageProperty = DependencyProperty.Register(nameof(PreviewImage), typeof(ImageSource), typeof(TimeLine), new PropertyMetadata(null));
+    public static readonly DependencyProperty PreviewValueProperty = DependencyProperty.Register(nameof(PreviewValue), typeof(double), typeof(TimeLine), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+
+    public double PreviewValue
+    {
+        get => (double)GetValue(PreviewValueProperty);
+        set => SetValue(PreviewValueProperty, value);
+    }
+
+    public ImageSource? PreviewImage
+    {
+        get => (ImageSource?)GetValue(PreviewImageProperty);
+        set => SetValue(PreviewImageProperty, value);
+    }
 
     [Category("Settings")]
     [Description("Minimum value of the timeline.")]
@@ -202,6 +216,8 @@ public partial class TimeLine : UserControl
         {
             UpdateFollowToCursor(position.X);
         }
+
+        UpdatePopup(position.X);
     }
 
     private void TimelineRoot_MouseLeave(object sender, MouseEventArgs e)
@@ -212,6 +228,8 @@ public partial class TimeLine : UserControl
         {
             FollowToCursor.Width = DEFAULT;
         }
+
+        HidePopup();
     }
 
     private void TimelineThumb_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -233,6 +251,8 @@ public partial class TimeLine : UserControl
         Point position = e.GetPosition(TimelineRoot);
 
         SetValueFromMousePosition(position.X);
+
+        UpdatePopup(position.X);
     }
 
     private void TimelineThumb_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
@@ -249,6 +269,12 @@ public partial class TimeLine : UserControl
         if (_isCursorOverTimeline)
         {
             UpdateFollowToCursor(position.X);
+            UpdatePopup(position.X);
+        }
+        else
+        {
+            FollowToCursor.Width = DEFAULT;
+            HidePopup();
         }
 
         e.Handled = true;
@@ -370,6 +396,39 @@ public partial class TimeLine : UserControl
 
             UpdateFollowToCursor(mousePosition.X);
         }
+    }
+
+    private void UpdatePopup(double mouseX)
+    {
+        double trackWidth = GetTrackWidth();
+
+        if (trackWidth <= 0 || TimeLineMaxValue <= TimeLineMinValue)
+        {
+            HidePopup();
+            return;
+        }
+
+        double relativeX = Math.Clamp(mouseX - TimelineMargin.Left, 0, trackWidth);
+
+        double percentage = relativeX / trackWidth;
+        double value = TimeLineMinValue + (TimeLineMaxValue - TimeLineMinValue) * percentage;
+
+        SetCurrentValue(PreviewValueProperty, value);
+
+        PopupContent.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+
+        double popupWidth = PopupContent.DesiredSize.Width;
+        double popupHeight = PopupContent.DesiredSize.Height;
+        double cursorX = TimelineMargin.Left + relativeX;
+
+        TimelinePopup.HorizontalOffset = cursorX - popupWidth / 2;
+        TimelinePopup.VerticalOffset = -popupHeight - 8;
+        TimelinePopup.IsOpen = true;
+    }
+
+    private void HidePopup()
+    {
+        TimelinePopup.IsOpen = false;
     }
 
     private double GetTrackWidth()

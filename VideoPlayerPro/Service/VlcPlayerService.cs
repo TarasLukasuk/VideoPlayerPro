@@ -12,12 +12,18 @@ public sealed class VlcPlayerService : IDisposable
 
         _libVlc = new LibVLC();
         MediaPlayer = new MediaPlayer(_libVlc);
+        
     }
 
     public void OpenFile(string filePath)
     {
         using var media = new Media(_libVlc, filePath, FromType.FromPath);
         MediaPlayer.Play(media);
+    }
+
+    public long GetDuration()
+    {
+        return Math.Max(0L, MediaPlayer.Length);
     }
 
     public void Dispose()

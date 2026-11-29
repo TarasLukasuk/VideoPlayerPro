@@ -8,6 +8,13 @@ public class AudioViewModel : ViewModelBase
     private double _volume = 75;
     private double _previousVolume = 75;
 
+    private VlcPlayerService _vlcPlayerService;
+
+    public AudioViewModel(VlcPlayerService vlcPlayerService)
+    {
+        _vlcPlayerService = vlcPlayerService;
+    }
+
     public double Volume
     {
         get
