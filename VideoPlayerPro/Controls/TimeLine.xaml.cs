@@ -175,6 +175,24 @@ public partial class TimeLine : UserControl
         remove => RemoveHandler(ValueChangedEvent, value);
     }
 
+    public event MouseButtonEventHandler ThumbMouseDown
+    {
+        add => TimelineThumb.MouseLeftButtonDown += value;
+        remove => TimelineThumb.MouseLeftButtonDown -= value;
+    }
+
+    public event MouseButtonEventHandler ThumbMouseUp
+    {
+        add => TimelineThumb.MouseLeftButtonUp += value;
+        remove => TimelineThumb.MouseLeftButtonUp -= value;
+    }
+
+    public event MouseEventHandler ThumbMouseMove
+    {
+        add => TimelineThumb.MouseMove += value;
+        remove => TimelineThumb.MouseMove -= value;
+    }
+
     private static void OnTimelinePropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not TimeLine timeline)

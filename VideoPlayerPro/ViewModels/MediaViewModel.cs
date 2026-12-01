@@ -1,34 +1,73 @@
-﻿public sealed class MediaViewModel : ViewModelBase, IDisposable
+﻿namespace VideoPlayerPro.ViewModels
 {
-    private readonly VlcPlayerService _vlcPlayerService;
-
-    private long _durationVideo;
-
-    public long DurationVideo
+    public sealed class MediaViewModel : ViewModelBase, IDisposable
     {
-        get => _durationVideo;
-        private set => SetProperty(ref _durationVideo, value);
-    }
+        private readonly VlcPlayerService _vlcPlayerService;
 
-    public MediaViewModel(VlcPlayerService vlcPlayerService)
-    {
-        _vlcPlayerService = vlcPlayerService;
+        private long _durationVideo;
+        private long _currentTime;
 
-        _vlcPlayerService.MediaPlayer.LengthChanged += OnLengthChanged;
+        private string _videoName;
 
-        DurationVideo = _vlcPlayerService.GetDuration();
-    }
-
-    private void OnLengthChanged(object? sender, MediaPlayerLengthChangedEventArgs e)
-    {
-        Application.Current.Dispatcher.InvokeAsync(() =>
+        public long DurationVideo
         {
-            DurationVideo = Math.Max(0L, e.Length);
-        });
-    }
+            get => _durationVideo;
+            private set => SetProperty(ref _durationVideo, value);
+        }
 
-    public void Dispose()
-    {
-        _vlcPlayerService.MediaPlayer.LengthChanged -= OnLengthChanged;
+        public long CurrentTime
+        {
+            get => _currentTime;
+            private set => SetProperty(ref _currentTime, value);
+        }
+
+        public string VideoName
+        {
+            get => _videoName;
+            private set => SetProperty(ref _videoName, value);
+        }
+
+        public MediaViewModel(VlcPlayerService vlcPlayerService)
+        {
+            _vlcPlayerService = vlcPlayerService;
+
+            _vlcPlayerService.MediaPlayer.LengthChanged += OnLengthChanged;
+            _vlcPlayerService.MediaPlayer.TimeChanged += OnTimeChanged;
+            _vlcPlayerService.VideoNameChanged += OnVideoNameChanged;
+
+            DurationVideo = Math.Max(0L, _vlcPlayerService.GetDuration());
+            CurrentTime = Math.Max(0L, _vlcPlayerService.MediaPlayer.Time);
+        }
+
+        private void OnVideoNameChanged(object? sender, string videoName)
+        {
+            Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                VideoName = videoName;
+            });
+        }
+
+        private void OnLengthChanged(object? sender, MediaPlayerLengthChangedEventArgs e)
+        {
+            Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                DurationVideo = Math.Max(0L, e.Length);
+            });
+        }
+
+        private void OnTimeChanged(object? sender, MediaPlayerTimeChangedEventArgs e)
+        {
+            Application.Current.Dispatcher.InvokeAsync(() =>
+            {
+                CurrentTime = Math.Max(0L, e.Time);
+            });
+        }
+
+        public void Dispose()
+        {
+            _vlcPlayerService.MediaPlayer.LengthChanged -= OnLengthChanged;
+            _vlcPlayerService.MediaPlayer.TimeChanged -= OnTimeChanged;
+            _vlcPlayerService.VideoNameChanged -= OnVideoNameChanged;
+        }
     }
 }

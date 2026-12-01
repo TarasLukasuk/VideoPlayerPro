@@ -5,6 +5,9 @@ public sealed class VlcPlayerService : IDisposable
     private readonly LibVLC _libVlc;
 
     public MediaPlayer MediaPlayer { get; }
+    public string VideoName { get; private set; } = string.Empty;
+
+    public event EventHandler<string>? VideoNameChanged;
 
     public VlcPlayerService()
     {
@@ -19,6 +22,10 @@ public sealed class VlcPlayerService : IDisposable
     {
         using var media = new Media(_libVlc, filePath, FromType.FromPath);
         MediaPlayer.Play(media);
+
+        VideoName = Path.GetFileNameWithoutExtension(filePath);
+
+        VideoNameChanged?.Invoke(this, VideoName);
     }
 
     public long GetDuration()
