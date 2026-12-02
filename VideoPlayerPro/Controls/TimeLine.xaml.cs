@@ -1,6 +1,4 @@
-﻿using System.Windows.Media;
-
-namespace VideoPlayerPro.Controls;
+﻿namespace VideoPlayerPro.Controls;
 
 public partial class TimeLine : UserControl
 {
@@ -175,22 +173,22 @@ public partial class TimeLine : UserControl
         remove => RemoveHandler(ValueChangedEvent, value);
     }
 
-    public event MouseButtonEventHandler ThumbMouseDown
+    public event DragStartedEventHandler ThumbDragStarted
     {
-        add => TimelineThumb.MouseLeftButtonDown += value;
-        remove => TimelineThumb.MouseLeftButtonDown -= value;
+        add => TimelineThumb.DragStarted += value;
+        remove => TimelineThumb.DragStarted -= value;
     }
 
-    public event MouseButtonEventHandler ThumbMouseUp
+    public event DragDeltaEventHandler ThumbDragDelta
     {
-        add => TimelineThumb.MouseLeftButtonUp += value;
-        remove => TimelineThumb.MouseLeftButtonUp -= value;
+        add => TimelineThumb.DragDelta += value;
+        remove => TimelineThumb.DragDelta -= value;
     }
 
-    public event MouseEventHandler ThumbMouseMove
+    public event DragCompletedEventHandler ThumbDragCompleted
     {
-        add => TimelineThumb.MouseMove += value;
-        remove => TimelineThumb.MouseMove -= value;
+        add => TimelineThumb.DragCompleted += value;
+        remove => TimelineThumb.DragCompleted -= value;
     }
 
     private static void OnTimelinePropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -250,41 +248,31 @@ public partial class TimeLine : UserControl
         HidePopup();
     }
 
-    private void TimelineThumb_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void TimelineThumb_DragStarted(object sender, DragStartedEventArgs e)
     {
         _isDragging = true;
 
         FollowToCursor.Width = 0;
-
-        TimelineThumb.CaptureMouse();
-
-        e.Handled = true;
     }
 
-    private void TimelineThumb_MouseMove(object sender, MouseEventArgs e)
+    private void TimelineThumb_DragDelta(object sender, DragDeltaEventArgs e)
     {
-        if (!_isDragging)
-            return;
-
-        Point position = e.GetPosition(TimelineRoot);
+        Point position = Mouse.GetPosition(TimelineRoot);
 
         SetValueFromMousePosition(position.X);
 
         UpdatePopup(position.X);
     }
 
-    private void TimelineThumb_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    private void TimelineThumb_DragCompleted(object sender, DragCompletedEventArgs e)
     {
-        if (!_isDragging)
-            return;
-
         _isDragging = false;
 
-        TimelineThumb.ReleaseMouseCapture();
+        Point position = Mouse.GetPosition(TimelineRoot);
 
-        Point position = e.GetPosition(TimelineRoot);
+        _isCursorOverTimeline = new Rect(TimelineRoot.RenderSize).Contains(position);
 
-        if (_isCursorOverTimeline)
+        if (_isCursorOverTimeline && !e.Canceled)
         {
             UpdateFollowToCursor(position.X);
             UpdatePopup(position.X);
@@ -294,8 +282,6 @@ public partial class TimeLine : UserControl
             FollowToCursor.Width = DEFAULT;
             HidePopup();
         }
-
-        e.Handled = true;
     }
 
     private void SetValueFromMousePosition(double mouseX)
@@ -317,7 +303,7 @@ public partial class TimeLine : UserControl
 
         if (max <= min)
         {
-            TimeLineCurrentValue = min;
+            SetCurrentValue(TimeLineCurrentValueProperty, min);
             return;
         }
 
@@ -330,7 +316,7 @@ public partial class TimeLine : UserControl
 
         value = Math.Max(min, Math.Min(max, value));
 
-        TimeLineCurrentValue = value;
+        SetCurrentValue(TimeLineCurrentValueProperty, value);
     }
 
     private void UpdateFollowToCursor(double mouseX)

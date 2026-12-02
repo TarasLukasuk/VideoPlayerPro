@@ -8,8 +8,14 @@
         <Border x:Name="TimelineBuffer" Width="0" Height="{Binding TimelineHeight, RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="{Binding TimelineMargin, RelativeSource={RelativeSource AncestorType=UserControl}}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{Binding TimelineBufferBackgroundColor, RelativeSource={RelativeSource AncestorType=UserControl}}" CornerRadius="{Binding TimelineCornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}" IsHitTestVisible="False"/>
         <Border x:Name="FollowToCursor" Width="0" Height="{Binding TimelineHeight, RelativeSource={RelativeSource AncestorType=UserControl}}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{Binding FollowToCursorColor, RelativeSource={RelativeSource AncestorType=UserControl}}" Opacity="{Binding FollowToCursorOpacity, RelativeSource={RelativeSource AncestorType=UserControl}}" CornerRadius="{Binding TimelineCornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}" IsHitTestVisible="False"/>
         <Border x:Name="TimelineProgress" Width="0" Height="{Binding TimelineHeight, RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="{Binding TimelineMargin, RelativeSource={RelativeSource AncestorType=UserControl}}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{Binding TimelineProgressBackgroundColor, RelativeSource={RelativeSource AncestorType=UserControl}}" CornerRadius="{Binding TimelineCornerRadius, RelativeSource={RelativeSource AncestorType=UserControl}}" IsHitTestVisible="False"/>
-
-        <Ellipse x:Name="TimelineThumb" Width="{Binding ThumbSize, RelativeSource={RelativeSource AncestorType=UserControl}}" Height="{Binding ThumbSize, RelativeSource={RelativeSource AncestorType=UserControl}}" HorizontalAlignment="Left" VerticalAlignment="Center" Fill="{Binding ThumbColor, RelativeSource={RelativeSource AncestorType=UserControl}}" MouseLeftButtonDown="TimelineThumb_MouseLeftButtonDown" MouseMove="TimelineThumb_MouseMove" MouseLeftButtonUp="TimelineThumb_MouseLeftButtonUp"/>
+        
+        <Thumb x:Name="TimelineThumb" Width="{Binding ThumbSize, ElementName=Root}" Height="{Binding ThumbSize, ElementName=Root}" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{Binding ThumbColor, ElementName=Root}" DragStarted="TimelineThumb_DragStarted" DragDelta="TimelineThumb_DragDelta" DragCompleted="TimelineThumb_DragCompleted">
+            <Thumb.Template>
+                <ControlTemplate TargetType="{x:Type Thumb}">
+                    <Ellipse Fill="{TemplateBinding Background}"/>
+                </ControlTemplate>
+            </Thumb.Template>
+        </Thumb>
 
         <Popup x:Name="TimelinePopup" PlacementTarget="{Binding ElementName=TimelineRoot}" Placement="Relative" AllowsTransparency="True" PopupAnimation="None" StaysOpen="True" IsHitTestVisible="False" Focusable="False" IsOpen="False">
             <StackPanel Orientation="Vertical">
