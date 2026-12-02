@@ -1,4 +1,6 @@
-﻿namespace VideoPlayerPro.Views;
+﻿using VideoPlayerPro.Controls;
+
+namespace VideoPlayerPro.Views;
 
 public partial class MainWindow : Window
 {
@@ -164,5 +166,13 @@ public partial class MainWindow : Window
         Menu.Visibility = Visibility.Visible;
         Cast.Visibility = Visibility.Visible;
         BottomBorder.Visibility = Visibility.Visible;
+    }
+
+    private void VideoTimeline_SeekRequested(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && sender is TimeLine timeline)
+        {
+            vm.Media.Seek((long)timeline.TimeLineCurrentValue);
+        }
     }
 }

@@ -33,6 +33,24 @@ public sealed class VlcPlayerService : IDisposable
         return Math.Max(0L, MediaPlayer.Length);
     }
 
+    public void Seek(long time)
+    {
+        if (!MediaPlayer.IsSeekable)
+            return;
+
+        long duration = MediaPlayer.Length;
+
+        if (duration <= 0)
+            return;
+
+        MediaPlayer.Time = Math.Clamp(time, 0L, duration);
+    }
+
+    public void SeekRelative(long offset)
+    {
+        Seek(MediaPlayer.Time + offset);
+    }
+
     public void Dispose()
     {
         MediaPlayer.Dispose();

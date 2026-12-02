@@ -20,4 +20,3 @@ global using System.Runtime.InteropServices;
 global using VideoPlayerPro.Commands;
 global using LibVLCSharp.Shared;
 global using System.Windows.Controls.Primitives;
-global using System.Windows.Media;

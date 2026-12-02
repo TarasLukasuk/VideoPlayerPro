@@ -63,6 +63,21 @@
             });
         }
 
+        public void Seek(long time)
+        {
+            _vlcPlayerService.Seek(time);
+        }
+
+        public void SeekForward()
+        {
+            _vlcPlayerService.SeekRelative(10_000);
+        }
+
+        public void SeekBackward()
+        {
+            _vlcPlayerService.SeekRelative(-10_000);
+        }
+
         public void Dispose()
         {
             _vlcPlayerService.MediaPlayer.LengthChanged -= OnLengthChanged;
