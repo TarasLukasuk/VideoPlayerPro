@@ -168,11 +168,18 @@ public partial class TimeLine : UserControl
     }
 
     public static readonly RoutedEvent ValueChangedEvent = EventManager.RegisterRoutedEvent(nameof(ValueChanged), RoutingStrategy.Bubble, typeof(RoutedPropertyChangedEventHandler<double>), typeof(TimeLine));
+    public static readonly RoutedEvent SeekRequestedEvent = EventManager.RegisterRoutedEvent( nameof(SeekRequested), RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(TimeLine));
 
     public event RoutedPropertyChangedEventHandler<double> ValueChanged
     {
         add => AddHandler(ValueChangedEvent, value);
         remove => RemoveHandler(ValueChangedEvent, value);
+    }
+
+    public event RoutedEventHandler SeekRequested
+    {
+        add => AddHandler(SeekRequestedEvent, value);
+        remove => RemoveHandler(SeekRequestedEvent, value);
     }
 
     public event DragStartedEventHandler ThumbDragStarted
@@ -220,6 +227,8 @@ public partial class TimeLine : UserControl
         _isCursorOverTimeline = true;
 
         SetValueFromMousePosition(position.X);
+
+        RaiseSeekRequested();
 
         e.Handled = true;
     }
@@ -273,6 +282,12 @@ public partial class TimeLine : UserControl
         Point position = Mouse.GetPosition(TimelineRoot);
 
         _isCursorOverTimeline = new Rect(TimelineRoot.RenderSize).Contains(position);
+
+        if (!e.Canceled)
+        {
+            SetValueFromMousePosition(position.X);
+            RaiseSeekRequested();
+        }
 
         if (_isCursorOverTimeline && !e.Canceled)
         {
@@ -445,5 +460,10 @@ public partial class TimeLine : UserControl
     private void TimelineRoot_SizeChanged(object sender, SizeChangedEventArgs e)
     {
         UpdateVisuals();
+    }
+
+    private void RaiseSeekRequested()
+    {
+        RaiseEvent(new RoutedEventArgs(SeekRequestedEvent, this));
     }
 }

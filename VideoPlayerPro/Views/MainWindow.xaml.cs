@@ -170,9 +170,22 @@ public partial class MainWindow : Window
 
     private void VideoTimeline_SeekRequested(object sender, RoutedEventArgs e)
     {
-        if (DataContext is MainViewModel vm && sender is TimeLine timeline)
+        if (sender is TimeLine timeline)
         {
-            vm.Media.Seek((long)timeline.TimeLineCurrentValue);
+            _viewModel.Media.Seek(timeline.TimeLineCurrentValue);
         }
+    }
+
+    private async void VideoTimeline_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (sender is TimeLine timeline)
+        {
+            await _viewModel.Media.UpdatePreviewAsync(timeline.PreviewValue);
+        }
+    }
+
+    private void VideoTimeline_MouseLeave(object sender, MouseEventArgs e)
+    {
+        _viewModel.Media.ClearPreview();
     }
 }
