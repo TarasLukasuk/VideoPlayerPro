@@ -18,6 +18,10 @@ public partial class MainWindow : Window
 
         Loaded += MainWindow_Loaded;
         Closed += MainWindow_Closed;
+
+        VideoTimeline.SeekRequested += VideoTimeline_SeekRequested;
+        VideoTimeline.MouseMove += VideoTimeline_MouseMove;
+        VideoTimeline.MouseLeave += VideoTimeline_MouseLeave;
     }
 
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)

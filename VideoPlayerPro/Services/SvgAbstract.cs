@@ -1,6 +1,6 @@
 ﻿using System.Windows.Media;
 
-namespace VideoPlayerPro.Service;
+namespace VideoPlayerPro.Services;
 
 internal abstract class SvgAbstract
 {

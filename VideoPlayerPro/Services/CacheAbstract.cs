@@ -1,4 +1,4 @@
-﻿namespace VideoPlayerPro.Service;
+﻿namespace VideoPlayerPro.Services;
 
 internal abstract class CacheAbstract<TKey, TValue>
 {

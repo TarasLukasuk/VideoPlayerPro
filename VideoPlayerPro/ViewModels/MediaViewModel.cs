@@ -89,30 +89,28 @@ namespace VideoPlayerPro.ViewModels
 
             _previewCts?.Cancel();
 
+           
+
             var cts = new CancellationTokenSource();
             _previewCts = cts;
 
             try
             {
-
                 var preview = await _vlcPlayerService.GetPreviewAsync(time, cts.Token);
-
-                if (!_disposed &&
-                    !cts.IsCancellationRequested &&
-                    ReferenceEquals(_previewCts, cts))
+                if (!_disposed && !cts.IsCancellationRequested && ReferenceEquals(_previewCts, cts))
                 {
                     PreviewVideo = preview;
                 }
             }
-            catch (OperationCanceledException)
-                when (cts.IsCancellationRequested)
+            catch (OperationCanceledException) when (cts.IsCancellationRequested)
             {
-                // Expected cancellation.
+
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine(ex);
+                
             }
+
             finally
             {
                 if (ReferenceEquals(_previewCts, cts))

@@ -1,11 +1,6 @@
-﻿using SharpVectors.Converters;
-using SharpVectors.Dom.Svg;
-using SharpVectors.Renderers.Wpf;
-using System.IO;
-using System.Windows.Media;
-using VideoPlayerPro.Utilities;
+﻿using System.Windows.Media;
 
-namespace VideoPlayerPro.Service;
+namespace VideoPlayerPro.Services;
 
 internal sealed class SvgService : SvgAbstract
 {

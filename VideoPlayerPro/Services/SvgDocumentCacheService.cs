@@ -1,4 +1,4 @@
-﻿namespace VideoPlayerPro.Service;
+﻿namespace VideoPlayerPro.Services;
 
 internal class SvgDocumentCacheService : CacheAbstract<string, SvgDocument>
 {

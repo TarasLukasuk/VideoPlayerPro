@@ -1,6 +1,6 @@
 ﻿using System.Windows.Media;
 
-namespace VideoPlayerPro.Service;
+namespace VideoPlayerPro.Services;
 
 public class IconsProviderService : ViewModelBase
 {

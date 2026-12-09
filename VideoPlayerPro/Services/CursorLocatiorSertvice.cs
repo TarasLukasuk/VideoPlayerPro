@@ -1,4 +1,4 @@
-﻿namespace VideoPlayerPro.Service;
+﻿namespace VideoPlayerPro.Services;
 
 public sealed class CursorLocatorService : IDisposable
 {

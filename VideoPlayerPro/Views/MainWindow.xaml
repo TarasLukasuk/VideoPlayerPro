@@ -383,7 +383,7 @@
                             </Grid.ColumnDefinitions>
 
                             <TextBlock Grid.Column="0" Text="{Binding Media.CurrentTime, Converter={StaticResource DurationToTimecode}}" Foreground="White" Margin="10"/>
-                            <Controls:TimeLine x:Name="VideoTimeline" Grid.Column="1" TimeLineMinValue="0" TimeLineMaxValue="{Binding Media.DurationVideo, Mode=OneWay}" PreviewImage="{Binding Media.PreviewVideo}" TimelineCornerRadius="6" Margin="24,10,16,10" TimeLineCurrentValue="{Binding Media.CurrentTime, Mode=OneWay}" SeekRequested="VideoTimeline_SeekRequested" Grid.ColumnSpan="2" MouseMove="VideoTimeline_MouseMove" MouseLeave="VideoTimeline_MouseLeave"/>
+                            <Controls:TimeLine x:Name="VideoTimeline" Grid.Column="1" TimeLineMinValue="0" TimeLineMaxValue="{Binding Media.DurationVideo, Mode=OneWay}" PreviewImage="{Binding Media.PreviewVideo}" TimelineCornerRadius="6" Margin="24,10,16,10" TimeLineCurrentValue="{Binding Media.CurrentTime, Mode=OneWay}" SeekRequested="VideoTimeline_SeekRequested" Grid.ColumnSpan="2"/>
                             <TextBlock Grid.Column="2" Text="{Binding Media.DurationVideo, Converter={StaticResource DurationToTimecode}}" Foreground="White" Margin="10"/>
                         </Grid>
 

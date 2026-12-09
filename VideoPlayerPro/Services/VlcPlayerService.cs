@@ -1,15 +1,13 @@
 ﻿using System.Windows.Media;
-using System.Windows.Media.Imaging;
+using VideoPlayerPro.Patterns.Singleton;
 
-namespace VideoPlayerPro.Service;
+namespace VideoPlayerPro.Services;
 
 public sealed class VlcPlayerService : IDisposable
-{
-    private readonly LibVLC _libVlc;
+{    private readonly LibVLC _libVlc;
 
     public LibVLCSharp.Shared.MediaPlayer MediaPlayer { get; }
 
-    public readonly string ffmpegPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Tools", "ffmpeg.exe");
     private string _filePath = string.Empty;
     public string VideoName { get; private set; } = string.Empty;
     public event EventHandler<string>? VideoNameChanged;
@@ -41,56 +39,11 @@ public sealed class VlcPlayerService : IDisposable
 
     public async Task<ImageSource?> GetPreviewAsync(double timeInMilliseconds, CancellationToken cancellationToken = default)
     {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        var filePath = _filePath;
-
-        if (!double.IsFinite(timeInMilliseconds) || timeInMilliseconds < 0 || string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
-        {
-            return null;
-        }
-
-        if (!File.Exists(ffmpegPath))
-        {
-            throw new FileNotFoundException("FFmpeg executable not found.", ffmpegPath);
-        }
-
         double timeInSeconds = timeInMilliseconds / 1000.0;
 
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = ffmpegPath,
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            CreateNoWindow = true
-        };
+        cancellationToken.ThrowIfCancellationRequested();
 
-        string[] arguments =
-        {
-        "-hide_banner",
-        "-loglevel", "error",
-        "-nostdin",
-        "-ss", timeInSeconds.ToString(CultureInfo.InvariantCulture),
-        "-i", filePath,
-        "-map", "0:V:0",
-        "-frames:v", "1",
-        "-vf", "scale=320:180:force_original_aspect_ratio=decrease",
-        "-c:v", "mjpeg",
-        "-q:v", "3",
-        "-f", "image2pipe",
-        "pipe:1"
-    };
-
-        foreach (var argument in arguments)
-        {
-            startInfo.ArgumentList.Add(argument);
-        }
-
-        using var process = new Process
-        {
-            StartInfo = startInfo
-        };
+        using var process = ProcessSingleton.GetProcessInstance().GetProcess(_filePath, timeInSeconds);
 
         if (!process.Start())
         {

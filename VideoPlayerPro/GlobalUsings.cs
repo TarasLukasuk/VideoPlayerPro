@@ -1,4 +1,4 @@
-﻿global using VideoPlayerPro.Service;
+﻿global using VideoPlayerPro.Services;
 global using VideoPlayerPro.ViewModels.Base;
 global using System.ComponentModel;
 global using System.Runtime.CompilerServices;
@@ -20,3 +20,7 @@ global using System.Runtime.InteropServices;
 global using VideoPlayerPro.Commands;
 global using LibVLCSharp.Shared;
 global using System.Windows.Controls.Primitives;
+global using SharpVectors.Converters;
+global using SharpVectors.Renderers.Wpf;
+global using System.Windows.Media.Imaging;
+global using VideoPlayerPro.Patterns.FactoryMethod;
