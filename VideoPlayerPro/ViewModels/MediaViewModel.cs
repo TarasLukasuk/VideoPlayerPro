@@ -5,21 +5,18 @@ namespace VideoPlayerPro.ViewModels
     public sealed class MediaViewModel : ViewModelBase, IDisposable
     {
         private readonly VlcPlayerService _vlcPlayerService;
-
+        private readonly PreviewGeneratorService _previewGeneratorService;
         private double _durationVideo;
         private double _currentTime;
-        private double _previewTime;
 
         private string _videoName;
 
         private ImageSource? _previewVideo;
 
-        private CancellationTokenSource? _previewCts;
-        private bool _disposed;
-
-        public MediaViewModel(VlcPlayerService vlcPlayerService)
+        public MediaViewModel(VlcPlayerService vlcPlayerService, PreviewGeneratorService previewGeneratorService)
         {
             _vlcPlayerService = vlcPlayerService;
+            _previewGeneratorService = previewGeneratorService;
 
             _vlcPlayerService.MediaPlayer.LengthChanged += OnLengthChanged;
             _vlcPlayerService.MediaPlayer.TimeChanged += OnTimeChanged;
@@ -84,60 +81,19 @@ namespace VideoPlayerPro.ViewModels
 
         public async Task UpdatePreviewAsync(double time)
         {
-            if (_disposed)
-                return;
-
-            _previewCts?.Cancel();
-
-           
-
-            var cts = new CancellationTokenSource();
-            _previewCts = cts;
-
             try
             {
-                var preview = await _vlcPlayerService.GetPreviewAsync(time, cts.Token);
-                if (!_disposed && !cts.IsCancellationRequested && ReferenceEquals(_previewCts, cts))
-                {
-                    PreviewVideo = preview;
-                }
+                // TODO: Implement convert byte[] to ImageSource
             }
-            catch (OperationCanceledException) when (cts.IsCancellationRequested)
+            catch (Exception)
             {
-
-            }
-            catch (Exception ex)
-            {
-                
+                // Handle the exception appropriately
             }
 
-            finally
-            {
-                if (ReferenceEquals(_previewCts, cts))
-                {
-                    _previewCts = null;
-                }
-
-                cts.Dispose();
-            }
-        }
-
-
-        public void ClearPreview()
-        {
-            _previewCts?.Cancel();
-            PreviewVideo = null;
         }
 
         public void Dispose()
         {
-            if (_disposed)
-                return;
-
-            _disposed = true;
-
-            _previewCts?.Cancel();
-
             _vlcPlayerService.MediaPlayer.LengthChanged -= OnLengthChanged;
             _vlcPlayerService.MediaPlayer.TimeChanged -= OnTimeChanged;
             _vlcPlayerService.VideoNameChanged -= OnVideoNameChanged;

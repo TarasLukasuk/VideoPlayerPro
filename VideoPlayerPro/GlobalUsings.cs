@@ -23,4 +23,4 @@ global using System.Windows.Controls.Primitives;
 global using SharpVectors.Converters;
 global using SharpVectors.Renderers.Wpf;
 global using System.Windows.Media.Imaging;
-global using VideoPlayerPro.Patterns.FactoryMethod;
+global using VideoPlayerPro.Patterns.FactoryMethods;

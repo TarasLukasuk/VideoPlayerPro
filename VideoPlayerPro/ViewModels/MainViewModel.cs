@@ -3,13 +3,15 @@
 public class MainViewModel : ViewModelBase
 {
     private readonly VlcPlayerService _vlcPlayerService;
+    private PreviewGeneratorService _previewGeneratorService;
 
     public MainViewModel()
     {
         _vlcPlayerService = new VlcPlayerService();
+        _previewGeneratorService = new PreviewGeneratorService();
 
         Audio = new AudioViewModel(_vlcPlayerService);
-        Media = new MediaViewModel(_vlcPlayerService);
+        Media = new MediaViewModel(_vlcPlayerService, _previewGeneratorService);
         FileCommands = new FileCommands(_vlcPlayerService);
     }
 

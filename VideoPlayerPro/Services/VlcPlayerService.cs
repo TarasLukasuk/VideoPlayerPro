@@ -1,5 +1,4 @@
 ﻿using System.Windows.Media;
-using VideoPlayerPro.Patterns.Singleton;
 
 namespace VideoPlayerPro.Services;
 
@@ -7,9 +6,8 @@ public sealed class VlcPlayerService : IDisposable
 {    private readonly LibVLC _libVlc;
 
     public LibVLCSharp.Shared.MediaPlayer MediaPlayer { get; }
+    public string GetPath { get; private set; } = string.Empty;
 
-    private string _filePath = string.Empty;
-    public string VideoName { get; private set; } = string.Empty;
     public event EventHandler<string>? VideoNameChanged;
 
     public VlcPlayerService()
@@ -26,82 +24,13 @@ public sealed class VlcPlayerService : IDisposable
         using var media = new Media(_libVlc, filePath, FromType.FromPath);
         MediaPlayer.Play(media);
 
-        _filePath = filePath;
-
-        VideoName = Path.GetFileNameWithoutExtension(filePath);
-        VideoNameChanged?.Invoke(this, VideoName);
+        VideoNameChanged?.Invoke(this, Path.GetFileNameWithoutExtension(filePath));
+        GetPath = filePath;
     }
 
     public double GetDuration()
     {
         return Math.Max(0.0, MediaPlayer.Length);
-    }
-
-    public async Task<ImageSource?> GetPreviewAsync(double timeInMilliseconds, CancellationToken cancellationToken = default)
-    {
-        double timeInSeconds = timeInMilliseconds / 1000.0;
-
-        cancellationToken.ThrowIfCancellationRequested();
-
-        using var process = ProcessSingleton.GetProcessInstance().GetProcess(_filePath, timeInSeconds);
-
-        if (!process.Start())
-        {
-            throw new InvalidOperationException($"Failed to start FFmpeg.");
-        }
-
-        using var registration = cancellationToken.Register(() =>
-        {
-            try
-            {
-                if (!process.HasExited)
-                {
-                    process.Kill(entireProcessTree: true);
-                }
-            }
-            catch (InvalidOperationException)
-            {
-                // Process has already exited.
-            }
-            catch (Win32Exception ex)
-            {
-                Debug.WriteLine(ex);
-            }
-        });
-
-        using var memoryStream = new MemoryStream();
-
-        var errorTask = process.StandardError.ReadToEndAsync();
-
-        var outputTask = process.StandardOutput.BaseStream.CopyToAsync(memoryStream, cancellationToken);
-
-        await Task.WhenAll(outputTask, errorTask, process.WaitForExitAsync(cancellationToken)).ConfigureAwait(false);
-
-        cancellationToken.ThrowIfCancellationRequested();
-
-        if (process.ExitCode != 0)
-        {
-            throw new InvalidOperationException($"FFmpeg error: {await errorTask.ConfigureAwait(false)}");
-        }
-
-        if (memoryStream.Length == 0)
-        {
-            Debug.WriteLine($"FFmpeg returned no frame at {timeInSeconds:F3}s.");
-
-            return null;
-        }
-
-        memoryStream.Position = 0;
-
-        var bitmap = new BitmapImage();
-
-        bitmap.BeginInit();
-        bitmap.CacheOption = BitmapCacheOption.OnLoad;
-        bitmap.StreamSource = memoryStream;
-        bitmap.EndInit();
-        bitmap.Freeze();
-
-        return bitmap;
     }
 
     public void Seek(double time)
